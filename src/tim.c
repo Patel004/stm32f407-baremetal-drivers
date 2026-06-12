@@ -62,6 +62,17 @@ void tim_pwm_init(TIM_TypeDef *tim, uint32_t psc, uint32_t arr)
      */
     tim->CCER = TIM_CCER_CC1E | TIM_CCER_CC2E | TIM_CCER_CC3E | TIM_CCER_CC4E;
 
+    /*
+     * Step 4b: Advanced timers (TIM1, TIM8) have a Break and Dead-Time
+     * Register (BDTR) with a Main Output Enable (MOE) bit that acts as a
+     * master gate over all channel outputs. Unlike general-purpose timers,
+     * CCxE alone is not sufficient — the outputs remain tristated until
+     * MOE=1. General-purpose timers (TIM2-5) do not have BDTR; this
+     * write is skipped for them to avoid accessing a non-existent register.
+     */
+    if (tim == TIM1 || tim == TIM8)
+        tim->BDTR |= TIM_BDTR_MOE;
+
     /* Duty cycle starts at 0 (output low). */
     tim->CCR1 = 0U;
     tim->CCR2 = 0U;

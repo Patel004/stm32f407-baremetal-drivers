@@ -3,7 +3,7 @@
 ## Register Init Sequence
 
 ```
-1. RCC->APB1ENR |= TIM4EN + read-back    // enable timer clock
+1. RCC->APBxENR |= TIMxEN + read-back    // enable timer clock (APB1 for TIM2-5, APB2 for TIM1/8)
 2. tim->CR1 = 0; CR2 = 0; SMCR = 0      // reset to known state, CEN=0
 3. tim->PSC = psc                         // prescaler (÷(psc+1))
 4. tim->ARR = arr                         // period (counter counts 0..arr)
@@ -11,6 +11,7 @@
 6. tim->CCMR1 = OC1M_PWM1 | OC1PE | OC2M_PWM1 | OC2PE  // CH1+CH2 PWM mode
 7. tim->CCMR2 = OC3M_PWM1 | OC3PE | OC4M_PWM1 | OC4PE  // CH3+CH4 PWM mode
 8. tim->CCER = CC1E | CC2E | CC3E | CC4E // enable all four channel outputs
+8b. [TIM1/TIM8 only] tim->BDTR |= MOE   // Main Output Enable — advanced timers only
 9. tim->CCR1/2/3/4 = 0                   // initial duty cycle = 0%
 10. tim->EGR = UG                         // force update event: load PSC/ARR shadows
 11. tim->CR1 |= CEN                       // start the counter
@@ -23,6 +24,8 @@
 **Step 5 (ARPE before EGR+UG)**: With ARPE=0, writing ARR immediately changes the period, possibly causing the counter to skip an update event or wrap prematurely if it's already past the new ARR value. With ARPE=1, the new ARR is held in the shadow register and applied cleanly at the next update event — no glitch.
 
 **Step 6/7 (CCMR before CCER)**: The channel mode must be configured before the output is enabled. If CCER enables the output first, the channel is briefly in output-compare mode (the default), which could drive the pin to an unexpected level.
+
+**Step 8b (BDTR MOE for TIM1/TIM8)**: TIM1 and TIM8 are "advanced-control timers" and include a Break and Dead-Time Register (BDTR). The Main Output Enable (MOE) bit in BDTR acts as a master gate that must be set to 1 before any channel output appears on a pin — even if CCxE is set in CCER. General-purpose timers (TIM2–5) do not have BDTR, so MOE is irrelevant for them. Forgetting MOE on an advanced timer results in PWM that appears correct in the registers but never appears on the output pin.
 
 **Step 10 (EGR=UG force update)**: PSC and ARR both have shadow registers. The shadow is updated on an Update Event (UEV), which normally occurs at counter overflow/underflow. Writing UG=1 forces an immediate UEV, loading the new PSC and ARR values into their shadows right now. Without this step, the first PWM period uses the reset-default shadow values (often 0), giving a single-count glitch before the configured period starts.
 
@@ -64,11 +67,13 @@ next UEV (counter overflow), giving a clean transition at period boundaries.
 
 1. **Forgetting EGR=UG after writing PSC/ARR.** First period has wrong timing because shadow registers still hold reset defaults (0 for both = minimum prescaler, minimum period).
 
-2. **Timer clock = APB1 (42 MHz) instead of 2×APB1 (84 MHz).** Frequency is half expected. This happens because RM0090 §6.2 says timers get 2× the APBx clock ONLY when the APBx prescaler ≠ 1. With PPRE1=1 (no divide), the timer gets 1× APB1.
+2. **Forgetting BDTR MOE on TIM1 or TIM8.** Channel outputs are configured and enabled in CCER, but nothing appears on the pin. The BDTR MOE bit is a master output gate specific to advanced-control timers — it must be set to 1 independently of CCxE. General-purpose timers do not have this bit.
 
-3. **GPIO pin not set to AF2.** PWM waveform is computed internally but never appears on the pin because MODER is still GPIO output (01). AF mode (10) with the correct AFR value is required.
+3. **Timer clock = APB1 (42 MHz) instead of 2×APB1 (84 MHz).** Frequency is half expected. This happens because RM0090 §6.2 says timers get 2× the APBx clock ONLY when the APBx prescaler ≠ 1. With PPRE1=1 (no divide), the timer gets 1× APB1.
 
-4. **CCR > ARR.** The counter never reaches CCR, so the output stays high (Mode 1) for the entire period — 100% duty regardless of CCR value. Clamp CCR ≤ ARR in the driver.
+4. **GPIO pin not set to the correct AF.** PWM waveform is computed internally but never appears on the pin because MODER is still GPIO output (01). AF mode (10) with the correct AFR value is required (e.g., AF2 for TIM4 channels on PD12–15).
+
+5. **CCR > ARR.** The counter never reaches CCR, so the output stays high (Mode 1) for the entire period — 100% duty regardless of CCR value. Clamp CCR ≤ ARR in the driver.
 
 ## Common Pitfalls & Design Questions
 

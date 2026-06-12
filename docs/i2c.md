@@ -27,20 +27,34 @@
 
 **Step 6 (TRISE)**: Limits how many APB1 clocks the state machine waits for SCL to rise before declaring a bus error. For Sm: `TRISE = fAPB1_MHz × 1000 ns / 1000 + 1 = 43`. Open-drain lines pull up slowly through external resistors; TRISE must be large enough for the pull resistor + line capacitance to charge.
 
+## NACK Recovery
+
+When a slave does not acknowledge an address or data byte it drives SDA high during the ACK slot, setting the AF (Acknowledge Failure) bit in SR1.
+
+This driver uses a `wait_or_nack()` helper for all flag waits that can see a NACK (ADDR, TXE, BTF). The helper:
+1. Polls `SR1` for the expected flag **or** `I2C_SR1_AF`.
+2. On AF: clears it by writing zero to that bit in SR1 (AF is a write-zero-to-clear field), then issues a STOP condition.
+3. On timeout: issues STOP.
+4. Returns -1 in both error cases so the caller propagates the failure.
+
+Every error path leaves SDA and SCL in the idle (high) state. The `start()` and RXNE-based waits (`wait_flag`) also issue STOP on timeout via the updated signature `wait_flag(i2c, reg, flag)`.
+
 ## I2C Transaction Flow
 
 ### Master Write
 ```
-START → send (addr<<1 | 0) → [ACK] → send byte → [ACK] → ... → STOP
+START → send (addr<<1 | 0) → [ACK or NACK→-1] → send byte → [ACK or NACK→-1] → ... → BTF → STOP
 ```
 Read SR1 after ADDR to clear the ADDR flag (must read SR2 too).
 
-### Master Read (≥2 bytes)
+### Master Read (N≥3)
 ```
 START → send (addr<<1 | 1) → [ACK] → for bytes: read RXNE → last byte: clear ACK + STOP
 ```
 Clearing ACK before the last byte tells the slave to stop driving after that byte.
 Issuing STOP before reading the last RXNE byte is the correct sequence per RM0090 §27.3.3.
+
+**Limitation — N=1 and N=2:** The read loop in this driver is correct for N≥3. For N=1 and N=2, RM0090 §27.3.3 requires special ordering: N=1 requires clearing ACK and setting STOP before the ADDR flag is cleared; N=2 requires setting the POS bit before the START condition. These cases must be implemented as separate branches and validated on hardware against the RM0090 flowcharts.
 
 ### Why clear ACK before reading the last byte?
 
@@ -59,7 +73,7 @@ The I2C master signals "I've received the last byte" by sending a NACK (no ackno
 
 2. **Bus stuck BUSY after firmware reset.** Caused by a reset mid-transaction. Fix with SWRST, or in production code also toggle SCL manually 9 times with GPIO to force any stuck slave to complete its byte.
 
-3. **Missing STOP after NACK.** If a slave NACKs (AF flag set), a STOP must still be issued to release the bus. If STOP is omitted, the bus stays in started state (BUSY=1) and the next transaction hangs.
+3. **Missing STOP after NACK.** If a slave NACKs (AF flag set), a STOP must still be issued to release the bus. If STOP is omitted, the bus stays in started state (BUSY=1) and the next transaction hangs. This driver's `wait_or_nack()` handles this automatically — it always issues STOP before returning -1.
 
 4. **TRISE too small for the pull-up resistor.** With large line capacitance and large pull-up resistors, the SCL rise is slow. If TRISE is too small, the I2C controller sees the slow rise as a bus error (BERR). Increase TRISE or reduce pull-up resistor value.
 

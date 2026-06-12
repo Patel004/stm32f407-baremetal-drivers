@@ -143,7 +143,7 @@ Reset_Handler:
     ldr  sp, =_estack
 
     /* ---- Enable FPU ------------------------------------------------
-     * CPACR is at 0xE000ED88. Setting CP10[23:22] and CP11[21:20] to
+     * CPACR is at 0xE000ED88. Setting CP10[21:20] and CP11[23:22] to
      * 0b11 grants full access to the FPU from privileged and user code.
      * This MUST happen before the first floating-point instruction,
      * which can be introduced implicitly by -mfloat-abi=hard. */

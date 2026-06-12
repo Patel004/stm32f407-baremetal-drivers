@@ -65,12 +65,10 @@ static uint32_t get_pclk(USART_TypeDef *uart)
 
 static void enable_usart_clock(USART_TypeDef *uart)
 {
+    /* Only USART1/2/3 have ring buffers and ISR entries in this driver. */
     if      (uart == USART1) { RCC->APB2ENR |= RCC_APB2ENR_USART1EN; (void)RCC->APB2ENR; }
     else if (uart == USART2) { RCC->APB1ENR |= RCC_APB1ENR_USART2EN; (void)RCC->APB1ENR; }
     else if (uart == USART3) { RCC->APB1ENR |= RCC_APB1ENR_USART3EN; (void)RCC->APB1ENR; }
-    else if (uart == UART4)  { RCC->APB1ENR |= RCC_APB1ENR_UART4EN;  (void)RCC->APB1ENR; }
-    else if (uart == UART5)  { RCC->APB1ENR |= RCC_APB1ENR_UART5EN;  (void)RCC->APB1ENR; }
-    else if (uart == USART6) { RCC->APB2ENR |= RCC_APB2ENR_USART6EN; (void)RCC->APB2ENR; }
 }
 
 static IRQn_Type get_irqn(USART_TypeDef *uart)
@@ -84,6 +82,10 @@ static IRQn_Type get_irqn(USART_TypeDef *uart)
 
 void uart_init(USART_TypeDef *uart, uint32_t baud)
 {
+    /* Guard: only USART1/2/3 have ring buffers and ISR entries here. */
+    if (uart != USART1 && uart != USART2 && uart != USART3)
+        return;
+
     enable_usart_clock(uart);
 
     /*

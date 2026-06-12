@@ -31,16 +31,17 @@ void adc_dma_init(const uint8_t *channels, uint8_t num_channels, uint16_t *buf)
 
     ADC1->CR2 = ADC_CR2_CONT       /* continuous mode: restart after last channel */
               | ADC_CR2_DMA        /* route each conversion result to DMA         */
-              | ADC_CR2_DDS;       /* DMA Disable Selection=0: keep DMA enabled   */
+              | ADC_CR2_DDS;       /* DDS=1: keep DMA requests issued after last  */
     /*
-     * DDS (DMA Disable Selection): when 1, DMA requests continue after the
-     * last DMA transfer. Required for circular/continuous DMA; without it,
-     * DMA is disabled after the first sequence and buf stops updating.
+     * DDS (DMA Disable Selection): when 1, DMA requests continue to be issued
+     * after the last DMA transfer completes. Required for circular/continuous
+     * DMA; without it, DMA is disabled after the first sequence and buf stops
+     * updating.
      */
 
     /* ---- Step 4: Build the conversion sequence in SQRx registers ------- */
     /*
-     * SQR3 holds positions 1-6 (4 bits each), SQR2 holds 7-12, SQR1 holds 13-16.
+     * SQR3 holds positions 1-6 (5 bits each), SQR2 holds 7-12, SQR1 holds 13-16.
      * SQR1[23:20] (L[3:0]) = num_channels - 1 (0 = 1 conversion, 15 = 16).
      */
     ADC1->SQR1 = 0U;

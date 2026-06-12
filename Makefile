@@ -60,6 +60,8 @@ CFLAGS := \
     -g3 \
     -ffunction-sections \
     -fdata-sections \
+    -MMD \
+    -MP \
     -std=c11 \
     -I $(INC_DIR) \
     -I $(CMSIS_DEVICE_INC) \
@@ -69,7 +71,9 @@ CFLAGS := \
 ASFLAGS := \
     $(CPU_FLAGS) \
     -x assembler-with-cpp \
-    -Wall
+    -Wall \
+    -MMD \
+    -MP
 
 # ---- Linker flags ----------------------------------------------------------
 LDFLAGS := \
@@ -86,6 +90,7 @@ LDFLAGS := \
 C_OBJECTS  := $(addprefix $(BUILD_DIR)/, $(notdir $(C_SOURCES:.c=.o)))
 AS_OBJECTS := $(addprefix $(BUILD_DIR)/, $(notdir $(AS_SOURCES:.s=.o)))
 ALL_OBJECTS := $(C_OBJECTS) $(AS_OBJECTS)
+DEPS := $(ALL_OBJECTS:.o=.d)
 
 # ---- Search paths (for pattern rules) --------------------------------------
 vpath %.c $(SRC_DIR) $(EXAMPLE_DIR)
@@ -130,3 +135,6 @@ flash: $(TARGET).bin
 # ---- Remove build artefacts ------------------------------------------------
 clean:
 	rm -rf build/
+
+# ---- Auto-generated header dependency files --------------------------------
+-include $(DEPS)

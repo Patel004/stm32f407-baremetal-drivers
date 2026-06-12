@@ -5,15 +5,18 @@
 #include "stm32f4xx.h"
 
 /*
- * Initialize a USART peripheral at the requested baud rate.
+ * Supported instances: USART1, USART2, USART3 only.
+ * UART4, UART5, and USART6 are not supported — each requires its own
+ * ring buffer and ISR mapping; extend uart.c explicitly if needed.
+ * Passing an unsupported instance is a no-op (uart_init returns immediately).
+ *
  * The caller must configure TX/RX GPIO pins as alternate function
- * (AF7 for USART1/2/3, AF8 for UART4/5/USART6) before calling this.
+ * (AF7 for USART1/2/3) before calling this.
  *
  * OVER8 = 0 (16× oversampling).
  * BRR is computed as round(fPCLK / baud):
- *   fPCLK for USART1/6 = APB2 = 84 MHz
- *   fPCLK for USART2/3/UART4/5 = APB1 = 42 MHz
- * The driver derives fPCLK from the USART base address automatically.
+ *   fPCLK for USART1 = APB2 = 84 MHz
+ *   fPCLK for USART2/3 = APB1 = 42 MHz
  *
  * RX interrupts are enabled; TX uses polling (blocking putc/puts).
  */
