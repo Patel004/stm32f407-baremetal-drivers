@@ -1,0 +1,7 @@
+build/
+CLAUDE.md
+.DS_Store
+*.o
+*.elf
+*.map
+*.bin
