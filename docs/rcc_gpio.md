@@ -72,7 +72,7 @@ PLLP encoding: 00=÷2, 01=÷4, 10=÷6, 11=÷8. To get ÷2, write 0b00.
 
 4. **Using ODR ^= for GPIO toggle.** Non-atomic read-modify-write. An interrupt between the read and write can change ODR and the write-back clobbers it. Use BSRR instead.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: Why is BSRR the preferred register for GPIO output, not ODR?**
 

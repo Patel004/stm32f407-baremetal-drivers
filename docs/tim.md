@@ -70,7 +70,7 @@ next UEV (counter overflow), giving a clean transition at period boundaries.
 
 4. **CCR > ARR.** The counter never reaches CCR, so the output stays high (Mode 1) for the entire period — 100% duty regardless of CCR value. Clamp CCR ≤ ARR in the driver.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: What's the difference between TIM_CR1_ARPE and TIM_CCMR1_OC1PE? Why enable both?**
 

@@ -46,7 +46,7 @@ void EXTI0_IRQHandler(void)
 
 5. **Floating input without pull resistor.** With no pull-up/down and no signal connected, EXTI fires continuously from noise. Always configure PUPDR or ensure external pull resistors.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: The EXTI_PR register is write-1-to-clear. Why not write-0-to-clear?**
 

@@ -72,7 +72,7 @@ The CS pulse must bracket the entire transaction. Releasing CS between the addre
 
 5. **Not waiting for BSY=0 before releasing CS for multi-byte transactions.** BSY stays high while the shift register is active. Asserting CS high while BSY=1 truncates the last byte.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: SPI is full-duplex — transmit and receive happen simultaneously. How does your `spi_transfer` function handle this?**
 

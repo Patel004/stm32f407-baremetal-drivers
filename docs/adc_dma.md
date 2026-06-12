@@ -94,7 +94,7 @@ Note: the STM32F407 does not have factory temperature calibration constants in f
 
 5. **TSVREFE=0 when reading IN16/IN17.** The bias generator for the temperature sensor and Vrefint is off; the channel floats, producing random results (often 0 or 4095 depending on previous state of the sample-and-hold capacitor).
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: What is DMA and why is it better than polling ADC_DR in a loop?**
 

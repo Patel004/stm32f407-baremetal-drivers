@@ -57,7 +57,7 @@ This works because unsigned 32-bit subtraction wraps modulo 2^32 — the same pr
 
 3. **LOAD overflow at low tick rates.** Requesting 5 Hz at 168 MHz: LOAD = 168,000,000/5 - 1 = 33,599,999 > 16,777,215. SysTick_Config returns 1 (error) and leaves the timer at the previous LOAD value. The tick rate is silently wrong. Always check the return value of SysTick_Config.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: SysTick is inside the Cortex-M core, not a peripheral. What's the practical difference?**
 

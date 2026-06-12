@@ -133,7 +133,7 @@ stm32f407-baremetal-drivers/
 
 ## Design Decisions
 
-**No HAL.** Every register field is written by hand, cross-referenced to RM0090. This makes the code portable to new silicon families (change the header, keep the concepts) and defensible in interviews.
+**No HAL.** Every register field is written by hand, cross-referenced to RM0090. This makes the code portable to new silicon families — change the header, keep the concepts.
 
 **CMSIS headers only.** `stm32f407xx.h` is used for register struct definitions and bit-field macros. No `stm32f4xx_hal_*.c`, no `system_stm32f4xx.c` from CubeMX. `SystemCoreClock` is maintained manually in `rcc.c`.
 
@@ -151,7 +151,7 @@ Each driver has a companion document in [`docs/`](docs/) covering:
 - Complete register init sequence with ordering rationale
 - Why each step must come before the next
 - Common bugs and their symptoms
-- Three interview-level questions with detailed answers
+- Three design and pitfall questions with detailed answers
 
 ---
 
@@ -163,3 +163,9 @@ Each driver has a companion document in [`docs/`](docs/) covering:
 | STM32F4 device headers | [STMicroelectronics/cmsis_device_f4](https://github.com/STMicroelectronics/cmsis_device_f4) | Apache 2.0 |
 | Toolchain | arm-none-eabi-gcc 14.x | GPL |
 | Flash tool | [stlink-org/stlink](https://github.com/stlink-org/stlink) | BSD |
+
+---
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.

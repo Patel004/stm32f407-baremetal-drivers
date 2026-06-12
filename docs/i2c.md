@@ -65,7 +65,7 @@ The I2C master signals "I've received the last byte" by sending a NACK (no ackno
 
 5. **Using PUPDR internal pull-ups at high speed.** The internal pull-ups are ~40 kΩ, fine for 100 kHz over a few centimetres. For 400 kHz or any length beyond 10 cm, use external 4.7 kΩ pull-ups.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: Why does I2C use open-drain outputs instead of push-pull like SPI?**
 

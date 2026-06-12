@@ -64,7 +64,7 @@ actual_baud = 42,000,000 / 365 = 115,068 Hz  (−0.11%, within ±2% tolerance)
 
 5. **Not clearing TC before the first byte in DMA TX mode.** If using DMA for TX, TC (Transfer Complete) must be cleared before enabling DMA TX, otherwise the first DMA completion fires an immediate interrupt.
 
-## Interview Questions
+## Common Pitfalls & Design Questions
 
 **Q1: The STM32 BRR has a fractional field. Why not just use an integer divisor?**
 
